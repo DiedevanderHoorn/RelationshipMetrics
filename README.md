@@ -1,1 +1,46 @@
 # RelationshipMetrics
+## Why Can't I See My Clusters?
+This repository contains code for two DR quality metrics inspired by the well-known concepts of *precision* and *recall*, aiming to provide insight into the reasons for DR layouts failing to display expected cluster structures. For more details, please refer to our paper: ...
+
+### Interpretation
+The table below details how these values could be interpreted. Please be mindful that if the values for recall and precision are good but the projection does not look as expected, it is a good idea to tune the hyperparameters that impact the mapping.
+
+| Recall \ Precision | Low       | High      |
+|--------------|-----------|-----------|
+| **Low**      | Local neighborhoods do not reflect class labels, and labels are not contained within coherent groups.  | Local neighborhoods reflect class labels, but not in a single coherent group for each label. |
+| **High**     | Local neighborhoods do not reflect class labels, but for each label, most elements are contained within a coherent group. | Local neighborhoods reflect class labels, and for each label most elements are contained within a coherent group. |
+
+### Estimating `n_neighbors` (UMAP) or `perplexity` (t-SNE)
+Through these metrics, it is also possible to provide an estimate for a good value to use as the parameter that sets the neighborhood size. We implemented this by optimizing the f-score through Bayesian Optimization. The `run_example` file also contains information on how to do this.
+
+## Example Usage
+```python
+from RelationshipMetrics import RelationshipMetrics
+
+rm = RelationshipMetric(similarity_matrix, y)
+prec_pp = rm.get_precision()
+rec_pp = rm.get_recall(alpha=alpha)
+f_score_global = rm.f_score_weight(prec_pp, rec_pp, y, beta=beta, option='global')
+
+```
+The similarity matrix should be a CSR representation of the output graph. The `utils.py` file contains code on how to get these graphs for UMAP and t-SNE.
+
+To see an example:
+1. Clone this repository
+2. Run `pip install -r requirements.txt`
+3. Run `python run_example.py`
+
+The `run_example.py` script has the following command line options:
+| Argument                    | Type    | Default     | Description                                                                 |
+|-----------------------------|---------|-------------|-----------------------------------------------------------------------------|
+| `-d`, `--dataset`           | string  | `iris`      | Dataset to use: `iris`, `wine`, `digits`, `breastcancer`, or custom.       |
+| `-n`, `--neighborhood_size`| int     | `15`        | Neighborhood size (`perplexity` for t-SNE, `n_neighbors` for UMAP).        |
+| `-t`, `--technique`         | string  | `t-SNE`     | Dimensionality reduction technique: `t-SNE` or `UMAP`.                      |
+| `-s`, `--show`              | flag    | `False`     | If set, show a plot of the projected embedding.                            |
+| `-a`, `--alpha`             | float   | `0.25`      | Alpha for recall score (higher = denser clusters expected).                |
+| `-b`, `--beta`              | float   | `0.25`      | Beta for F-score (lower = more emphasis on precision).                     |
+| `-e`, `--estimate`          | flag    | `False`     | If set, estimate the optimal neighborhood size instead of using `-n`.      |
+| `-c`, `--class_`            | int     | `None`      | Class index to optimize for (only used when `--estimate` is set).          |
+
+### Adding your own data
+You can add your own data by adding this to the data folder with an `X.npy` and `y.npy` file containing the high-dimensional data and any labels respectively. 
