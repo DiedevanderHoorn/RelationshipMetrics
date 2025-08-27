@@ -14,6 +14,7 @@ The table below details how these values could be interpreted. Please be mindful
 Through these metrics, it is also possible to provide an estimate for a good value to use as the parameter that sets the neighborhood size. We implemented this by optimizing the f-score through Bayesian Optimization. The `run_example` file also contains information on how to do this.
 
 ## Example Usage
+To get scores given a similarity matrix:
 ```python
 from RelationshipMetrics import RelationshipMetrics
 
@@ -23,9 +24,11 @@ rec_pp = rm.get_recall(alpha=alpha)
 f_score_global = rm.f_score_weight(prec_pp, rec_pp, y, beta=beta, option='global')
 
 ```
-The similarity matrix should be a CSR representation of the output graph. The `utils.py` file contains code on how to get these graphs for UMAP and t-SNE.
+The similarity matrix should be a CSR representation of the output graph. The `utils.py` file contains code on how to get these graphs for UMAP and t-SNE (in the function `generate_similarity_matrix`) using the [UMAP implementation by Leland McInnes et al.](https://umap-learn.readthedocs.io/en/latest/) and the [t-SNE implementation from scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html).
 
-To see an example:
+The `run_example.py` file contains a function (`f_score_optimization_bayesian`). to find an estimate for the neighborhood parameter, based on Bayesian Optimization.
+
+To get a full example:
 1. Clone this repository
 2. Run `pip install -r requirements.txt`
 3. Run `python run_example.py`
@@ -33,7 +36,7 @@ To see an example:
 The `run_example.py` script has the following command line options:
 | Argument                    | Type    | Default     | Description                                                                 |
 |-----------------------------|---------|-------------|-----------------------------------------------------------------------------|
-| `-d`, `--dataset`           | string  | `iris`      | Dataset to use: `iris`, `wine`, `digits`, `breastcancer`, or custom.       |
+| `-d`, `--dataset`           | string  | `iris`      | Dataset to use: `iris`, `wine`, `digits`, `breastcancer`, or custom (should be the name of the folder that contains `X.npy` and `y.npy`).       |
 | `-n`, `--neighborhood_size`| int     | `15`        | Neighborhood size (`perplexity` for t-SNE, `n_neighbors` for UMAP).        |
 | `-t`, `--technique`         | string  | `t-SNE`     | Dimensionality reduction technique: `t-SNE` or `UMAP`.                      |
 | `-s`, `--show`              | flag    | `False`     | If set, show a plot of the projected embedding.                            |

@@ -2,10 +2,23 @@ from scipy.sparse import csr_matrix, coo_matrix
 from scipy.sparse.csgraph import connected_components
 from collections import Counter
 import numpy as np
+from sklearn.preprocessing import LabelEncoder
 
-#TODO: convert labels and back automatically
 
 class RelationshipMetric:
+    """
+    RelationshipMetrics can be used to capture how well an expected structure is reflected in the
+    relationships captured by a DR method. 
+
+    Interpretation:
+    Precision
+        Low - local neighborhoods do not reflect given labels
+        High - local neighborhoods do reflect given labels
+    Recall
+        Low - given labels are not contained in a coherent group
+        High - given labels are contained in coherent groups
+    
+    """
     def __init__(self, adjacency_matrix, labels):
         self.labels = np.array(labels)
         self.adjacency_matrix = adjacency_matrix
@@ -20,13 +33,13 @@ class RelationshipMetric:
         self.class_sizes = Counter(labels)
         self.n_classes = len(np.unique(labels))
 
-        self._tp_pp = np.zeros(self.dataset_size)
-        self._tp_pp_count = np.zeros(self.dataset_size)
-        self._fp_pp = np.zeros(self.dataset_size)
-        self._fp_matrix_pp = np.zeros((self.dataset_size, self.n_classes))
-        self._fn_pp_conn_component = np.zeros(self.dataset_size)
-        self._fn_pp_conn_direct = np.zeros(self.dataset_size)
-        self.fp_pp_normalized = np.zeros((self.dataset_size, self.n_classes))
+        self._tp_pp = np.zeros(self.dataset_size)           #weighted true positives for precision
+        self._tp_pp_count = np.zeros(self.dataset_size)     #tp counts for recall
+        self._fp_pp = np.zeros(self.dataset_size)           #weighted fp for precision
+        self._fp_matrix_pp = np.zeros((self.dataset_size, self.n_classes))  #matrix containing fp per class, can be used for additional insight
+        self._fn_pp_conn_component = np.zeros(self.dataset_size)    #fn counts when considering connected components
+        self._fn_pp_conn_direct = np.zeros(self.dataset_size)       #fn counts when considering direct connections
+        self.fp_pp_normalized = np.zeros((self.dataset_size, self.n_classes))   #fp matrix normalized, so that total sums to 1, can be used for additional insight
 
         self._calculate_tp_fp_pp()
         self._calculate_fn_pp()
@@ -122,20 +135,4 @@ class RelationshipMetric:
         component_sizes = np.bincount(membership)
 
 
-        self._fn_pp_conn_component = np.array([(self.class_sizes[self.labels[i]] - component_sizes[membership[i]]) for i in range(self.dataset_size)]) #TODO: see if we can get rid of list comprehension
-
-
-    def _csr_to_labeled_igraph(self):
-        us, ws = self.adjacency_matrix.nonzero()
-        weights = self.adjacency_matrix.data
-
-        edges = list(zip(us, ws))
-        num_nodes = self.adjacency_matrix.shape[0]
-
-        g = ig.Graph(n=num_nodes, edges=edges, directed=False)
-
-        g.es['weight'] = weights.tolist()
-        g.vs['label'] = self.labels.tolist()
-
-        return g
-    
+        self._fn_pp_conn_component = np.array([(self.class_sizes[self.labels[i]] - component_sizes[membership[i]]) for i in range(self.dataset_size)])

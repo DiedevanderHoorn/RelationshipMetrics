@@ -13,7 +13,38 @@ from bayes_opt import BayesianOptimization
 from datetime import timedelta
 from timeit import default_timer as timer
 
-def f_score_optimization_bayesian(X, y, min_perp, max_perp, alpha = 0.5, beta=0.5, option='global', class_index=None):
+def f_score_optimization_bayesian(X, y, min_range, max_range, alpha = 0.5, beta=0.5, option='global', class_index=None, technique='t-SNE'):
+    """
+    Returns an integer that is a good estimate for neighborhood parameter (e.g. perplexity or number of neighbors), based on Bayesian Optimization of the f-score.
+    
+    Parameters
+    ----------
+    X : array-like of shape (n_samples, n_features)
+        Input dataset.
+    y: array-like of shape (n_samples)
+        Labels to be used in calculating precision and recall.
+    min_range: int
+        Minimum value for the neighborhood parameter.
+    max_range: int
+        Maximum value for the neighborhood parameter.
+    alpha: float, default = 0.5
+        Value to be used in calculating recall, determines how dense the expected clusters should be.
+    beta: float, default = 0.5
+        Value to be used in balancing precision and recall in the f-score.
+    option: str, default = 'global'
+        When setting this value to global, a global best estimate is found, while class requires class_index to be set, and focuses on finding a good value for a specific class.
+    class_index: int, optional
+        The index of the class that the estimate should be focused on, only used when option is set to class.
+    technique: str, default = 't-SNE'
+        Which DR to use, currently the options are 'UMAP' or 't-SNE'.
+
+    
+    Returns
+    ---------
+    int
+        The estimated value.
+    
+    """
     start = timer()
 
     def cost_f_score(n_neighbors):
@@ -21,9 +52,9 @@ def f_score_optimization_bayesian(X, y, min_perp, max_perp, alpha = 0.5, beta=0.
         rm = RelationshipMetric(similarity_matrix, y)
         prec_pp = rm.get_precision()
         rec_pp = rm.get_recall(alpha=alpha)
-        return rm.f_score_weight(prec_pp, rec_pp, y, beta=beta, option=option)
+        return rm.f_score_weight(prec_pp, rec_pp, y, beta=beta, option=option, class_index=class_index)
     
-    pbounds = {'n_neighbors' : (min_perp, max_perp)}
+    pbounds = {'n_neighbors' : (min_range, max_range)}
 
     optimizer = BayesianOptimization(
         f = cost_f_score,
@@ -116,7 +147,7 @@ if __name__ == "__main__":
             option = 'class'
         else:
             option = 'global'
-        n_neighbors = f_score_optimization_bayesian(X, y, 5, len(X)-1, alpha=alpha, beta=beta, option=option, class_index=cl)
+        n_neighbors = f_score_optimization_bayesian(X, y, 5, len(X)-1, alpha=alpha, beta=beta, option=option, class_index=cl, technique=technique)
 
     
     similarity_matrix = generate_similarity_matrix(X, n_neighbors, technique)
