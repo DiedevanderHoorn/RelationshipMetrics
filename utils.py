@@ -18,6 +18,9 @@ def filter(similarity_matrix, t):
             min = val  # determine the value of the last edge to be included in the graph
             return min
 
+# The following two functions are adapted versions of the scikit-learn implementation of t-SNE.
+# Authors: The scikit-learn developers
+# SPDX-License-Identifier: BSD-3-Clause
 def generate_t_sne_matrix_exact(X, perplexity):
     distance_matrix = pairwise_distances(X, metric='euclidean', squared=True)
     P = _joint_probabilities(distance_matrix, perplexity, 0)
