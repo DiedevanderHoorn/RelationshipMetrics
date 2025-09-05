@@ -1,6 +1,6 @@
 # RelationshipMetrics
 ## Why Can't I See My Clusters?
-This repository contains code for two DR quality metrics inspired by the well-known concepts of *precision* and *recall*, aiming to provide insight into the reasons for DR layouts failing to display expected cluster structures. For more details, please refer to our paper: ...
+This repository contains code for two DR quality metrics inspired by the well-known concepts of *precision* and *recall*, aiming to provide insight into the reasons for DR layouts failing to display expected cluster structures. For more details, please refer to https://arxiv.org/abs/2509.04222.
 
 ### Interpretation
 The table below details how these values could be interpreted. Please be mindful that if the values for recall and precision are good but the projection does not look as expected, it is a good idea to tune the hyperparameters that impact the mapping.
