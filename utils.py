@@ -1,12 +1,14 @@
 import numpy as np
+import networkx as nx
 from scipy.sparse import csr_matrix
 from sklearn.manifold._t_sne import _joint_probabilities, _joint_probabilities_nn
 from sklearn.metrics import pairwise_distances
 from scipy.spatial.distance import squareform
 from sklearn.neighbors import NearestNeighbors
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_matrix, issparse
 import umap
 import argparse
+import json
 
 def filter(similarity_matrix, t):
     treshold = t
@@ -68,25 +70,38 @@ def generate_t_sne_matrix_bh(X, perplexity):
     return filtered_normalized
 
 def generate_similarity_matrix(X, perplexity, technique = 't-SNE', method='barnes_hut'):
+    
     if technique == 't-SNE' and method == 'exact':
         similarity_matrix = generate_t_sne_matrix_exact(X, perplexity)
         similarity_matrix = similarity_matrix * 100 #prevents values in the matrix to get too small
         similarity_matrix = csr_matrix(similarity_matrix)
 
-    if technique == 't-SNE' and method == 'barnes_hut':
+    elif technique == 't-SNE' and method == 'barnes_hut':
         similarity_matrix = generate_t_sne_matrix_bh(X, perplexity)
         similarity_matrix = similarity_matrix * 100 #prevents values in the matrix to get too small
         similarity_matrix = csr_matrix(similarity_matrix)
 
-    if technique == 'UMAP':
+    elif technique == 'UMAP':
         mapper = umap.UMAP( n_neighbors=perplexity,
                         n_components=2,
                         metric='euclidean',
-                        transform_mode='graph'
+                        transform_mode='graph',
+                        random_state = 42
                         )
         embedding = mapper.fit(X)
         similarity_matrix = embedding.graph_
+
     return similarity_matrix
+
+def create_graph(similarity_matrix, y):
+    if issparse(similarity_matrix):
+        G = nx.from_scipy_sparse_array(similarity_matrix)
+    else:
+        G = nx.from_numpy_array(np.triu(similarity_matrix))
+    G.edges(data=True)
+    labels = dict(enumerate(y))
+    nx.set_node_attributes(G, labels, 'label')
+    return G
 
 #any dataset should be in the data folder in numpy format
 def load_data(folder, dataset):
@@ -111,7 +126,19 @@ def alpha_checker(input):
 def check_inputs(n_neighbors, alpha, beta, size):
     n_checker(n_neighbors, size)
     alpha_checker(alpha)
-    
+
+def store_projection(embedding, filename):
+    embedding_list =  [{"x": float(y_), "y": float(x_)} for x_, y_ in embedding]
+
+    with open(filename, 'w') as f:
+        json.dump(embedding_list, f, indent=2)
+
+def load_embedding(path):
+    with open(path, 'r') as f:
+        data = json.load(f)
+    embedding = np.array([[point["x"], point["y"]] for point in data])
+    return embedding
+
 def parse_input():
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("-d", "--dataset", type=str, default="iris", help="Dataset to be used, either breastcancer, digits, iris, wine or a custom added dataset.")
