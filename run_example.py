@@ -154,7 +154,5 @@ if __name__ == "__main__":
     prec_pp, rec_pp = calculate_metrics(similarity_matrix, y, alpha, beta)
    
     if show:
-        plot_scatterplots(X, prec_pp, rec_pp, y, technique, n_neighbors)
+        plot_scatterplots(X, prec_pp, rec_pp, y, technique, n_neighbors) #for illustrative purposes: for consistency it is better to make sure you use the same graph for the metrics as for the embedding to avoid any randomness
     
-    
-#TODO: sparse matrix filtering thing, perplexity estimation

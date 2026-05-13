@@ -48,12 +48,14 @@ class RelationshipMetric:
     def get_precision(self):
         denominator = self._tp_pp + self._fp_pp
         ones_array = np.ones(self.dataset_size)
+        zeros_array = np.zeros_like(self._fp_matrix_pp)
         precision_pp = np.divide(self._tp_pp, denominator, out=ones_array, where=denominator!=0)
 
         self.fp_pp_normalized = np.divide(
                 self._fp_matrix_pp,
                 denominator[:, np.newaxis],
-                where=denominator[:, np.newaxis] != 0
+                where=denominator[:, np.newaxis] != 0,
+                out=zeros_array
         )
 
         return precision_pp
