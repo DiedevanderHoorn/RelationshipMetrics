@@ -48,9 +48,17 @@ The `run_example.py` script has the following command line options:
 ### Adding your own data
 You can add your own data by adding this to the data folder with an `X.npy` and `y.npy` file containing the high-dimensional data and any labels respectively. 
 
-## Recreating Paper Results.
-The folder *generate_paper_results* contains 4 scripts that correspond to each of the usage scenarios in the paper. Additionally, there are 3 scripts that generate the quantitative results found in the supplemental material (runtime.py, robustness.py and correlations.py). To generate any of the results, take the following steps:
+## Recreating Paper Results
+### Environment
+The experiments were tested on Windows 11, Python version 3.11.
+
+### Setup
+The folder *generate_paper_results* contains 4 scripts that correspond to each of figures in the usage scenarios in the paper (e.g. *fig7.py* corresponds to figure 7). Additionally, there are 3 scripts that generate the quantitative results found in the supplemental material (runtime.py, robustness.py and correlations.py). To generate any of the results, take the following steps:
 1. Clone this repository
 3. Run `pip install -r requirements-results.txt`
-4. Run `python -m <script name>`
-For instance, to reproduce the results of the first usage scenario, run `python -m revisiting_perplexity`. All commands should be executed from the repository root directory. For any of the quantitative results, we use the datasets used in the survey paper Toward a Quantitative Survey of Dimension Reduction Techniques by Espadoto et al., 2019, the datasets can be found [here](https://mespadoto.github.io/proj-quant-eval/post/datasets/).
+4. Run `python -m generate_paper_results.<script name>`
+For instance, to reproduce the results of usage scenario C, run `python -m generate_paper_results.fig7`. The figure will then appear in *generate_paper_results/results*. All commands should be executed from the repository root directory. 
+
+For any of the quantitative results (as in the supplemental materials), we use the datasets used in the survey paper Toward a Quantitative Survey of Dimension Reduction Techniques by Espadoto et al., 2019, the datasets can be found [here](https://mespadoto.github.io/proj-quant-eval/post/datasets/).
+
+Note: The figures produced by the scripts correspond to the underlying visualizations used in the paper. Most figures in the manuscript contain additional annotations and formatting adjustments that were added manually using Adobe Illustrator for publication purposes and are therefore not reproduced automatically by the provided scripts.
